@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1d1f23"/><text x="256" y="256" font-family="Georgia,serif" font-weight="700" font-size="320" fill="#f4f4f5" text-anchor="middle" dominant-baseline="central">G</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112.64" fill="#2c5f2e"/>
+  <g transform="translate(256 256) scale(512)">
+    <text x="-0.04" y="0.16" text-anchor="middle" font-family="Georgia,'DejaVu Serif',serif" font-weight="700" font-size="0.56" fill="#ffffff">G</text>
+    <text x="0.27" y="-0.04" text-anchor="middle" font-family="Georgia,'DejaVu Serif',serif" font-weight="700" font-size="0.25" fill="#ffffff" opacity="0.85">2</text>
+  </g></svg>

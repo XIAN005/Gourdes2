@@ -5,9 +5,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.github.com https://gist.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Suivi des dépenses et de l'épargne en gourdes.">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Suivez vos dépenses et économies en gourdes.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gourdes²">
@@ -20,341 +21,359 @@
 </head>
 <body>
 <header class="top">
-  <p class="brand">Gourdes²</p>
-  <h1 id="pageTitle">Accueil</h1>
+  <h1>Gourdes²</h1>
 </header>
 
 <main>
+
+  <!-- ══════════ ACCUEIL ══════════ -->
   <section id="tab-home" class="active">
-    <div class="sec" id="alertsCard" hidden>
+
+    <div class="card" id="alertsCard" hidden>
       <h2>Alertes</h2>
       <div id="alertsList"></div>
     </div>
 
-    <div class="sec">
-      <div class="head"><p class="label">Solde (économies moins dépenses)</p><button class="link" id="hideBtn" type="button">Masquer</button></div>
-      <p class="figure" id="sBal">0 G</p>
-      <div class="grid">
-        <div class="stat"><small>Total économisé</small><b id="sTotSav">0 G</b></div>
-        <div class="stat"><small>Total dépensé</small><b id="sTotExp">0 G</b></div>
+    <div class="card">
+      <div class="monthnav">
+        <button type="button" class="navbtn" id="mPrev" aria-label="Mois précédent">&#x2039;</button>
+        <span id="monthLabel"></span>
+        <button type="button" class="navbtn" id="mNext" aria-label="Mois suivant">&#x203A;</button>
       </div>
-    </div>
-
-    <div class="sec">
-      <div class="head"><h2>Mois sélectionné</h2><input type="month" id="month" class="inline" aria-label="Mois"></div>
+      <input type="month" id="month" hidden>
+      <div class="hero"><small>Solde (économies − dépenses)</small><b id="sBal">0 G</b></div>
+      <button type="button" class="link" id="hideBtn">Masquer les montants</button>
       <div class="grid">
-        <div class="stat"><small>Économies</small><b id="sMonthSav">0 G</b></div>
-        <div class="stat"><small>Dépenses</small><b id="sMonthExp">0 G</b></div>
+        <div class="stat sav"><small>Économisé ce mois</small><b id="sMonthSav">0 G</b></div>
+        <div class="stat exp"><small>Dépensé ce mois</small><b id="sMonthExp">0 G</b></div>
       </div>
-      <p class="week" id="weekLine"></p>
-      <div id="goalBox" class="meter" hidden>
-        <div class="row"><span>Objectif d'économie</span><span id="goalTxt"></span></div>
+      <div class="cumul">
+        <span>Cumul économisé <b id="sTotSav">0 G</b></span>
+        <span>Cumul dépensé <b id="sTotExp">0 G</b></span>
+      </div>
+      <div id="goalBox" hidden style="margin-top:14px">
+        <div class="row"><span>Objectif d'épargne</span><span id="goalTxt"></span></div>
         <div class="bar"><i id="goalBar" style="width:0"></i></div>
-        <p class="hint" id="goalPace"></p>
       </div>
-      <div id="capBox" class="meter" hidden>
-        <div class="row"><span>Plafond de dépenses du mois</span><span id="capTxt"></span></div>
+      <div id="capBox" hidden style="margin-top:14px">
+        <div class="row"><span>Plafond mensuel</span><span id="capTxt"></span></div>
         <div class="bar warn"><i id="capBar" style="width:0"></i></div>
       </div>
     </div>
 
-    <figure class="sec quote" id="quote">
-      <blockquote id="quoteText"></blockquote>
-      <figcaption>
-        <span><span id="quoteAuthor"></span><span id="quoteSrc" class="src"></span></span>
-        <button class="link" id="quoteNext" type="button">Autre citation</button>
-      </figcaption>
-    </figure>
-
-    <div class="sec">
-      <h2 id="formTitle">Nouvelle opération</h2>
-      <div class="hint" id="editBar" hidden>Modification en cours. <button class="link" id="editCancel" type="button">Annuler</button></div>
+    <div class="card">
+      <h2>Nouvelle opération</h2>
       <div class="seg" id="seg">
-        <button class="on expense" data-t="expense" type="button">Dépense</button>
-        <button data-t="saving" type="button">Économie</button>
+        <button class="on expense" data-t="expense">Dépense</button>
+        <button data-t="saving">Économie</button>
       </div>
-      <label for="amount">Montant</label>
-      <div class="money"><input type="number" id="amount" inputmode="numeric" min="1" step="1" placeholder="0"><span>G</span></div>
-      <div class="chips" id="chips"></div>
-      <div class="chips" id="freq" aria-label="Montants fréquents"></div>
+      <label>Montant (G) <span class="opt">ou touchez les billets</span></label>
+      <input type="number" id="amount" inputmode="numeric" enterkeyhint="done" min="1" step="1" placeholder="0" class="big">
+      <div class="chips scroll" id="chips"></div>
       <div class="hint" id="breakdown"></div>
-      <div class="two">
-        <div><label for="cat">Catégorie</label><select id="cat"></select></div>
-        <div><label for="date">Date</label><input type="date" id="date"></div>
+      <label>Catégorie</label>
+      <div class="pills" id="catChips"></div>
+      <div id="subWrap">
+        <label>Sous-catégorie <span class="opt">facultatif</span></label>
+        <div class="pills" id="subChips"></div>
       </div>
-      <label for="note">Note (facultatif)</label>
-      <input type="text" id="note" placeholder="Ex : marché, transport" maxlength="80" list="noteList" autocomplete="off">
-      <datalist id="noteList"></datalist>
-      <button class="btn" id="addBtn" type="button">Ajouter la dépense</button>
-      <button class="link block" id="goAiAdd" type="button">Saisir par une phrase avec l'assistant</button>
+      <label>Date</label>
+      <input type="date" id="date">
+      <div class="chips" id="dateChips">
+        <button type="button" class="chip" data-d="0">Aujourd'hui</button>
+        <button type="button" class="chip" data-d="1">Hier</button>
+        <button type="button" class="chip" data-d="2">Avant-hier</button>
+      </div>
+      <label>Note <span class="opt">facultatif</span></label>
+      <input type="text" id="note" placeholder="marché, pharmacie…" maxlength="80">
+      <button class="btn expense" id="addBtn">Enregistrer la dépense</button>
+      <button class="btn ghost" id="goAiAdd">Ajouter en décrivant une phrase (IA)</button>
     </div>
 
-    <div class="sec">
+    <div class="card">
       <h2>Dépenses du mois par catégorie</h2>
       <div id="cats"></div>
+      <div class="hint">Touchez une catégorie pour voir le détail par sous-catégorie.</div>
     </div>
+
+    <blockquote class="quote" id="quoteText"></blockquote>
+
   </section>
 
+  <!-- ══════════ HISTORIQUE ══════════ -->
   <section id="tab-hist">
-    <div class="sec">
-      <div class="two">
-        <div><label for="fPeriod">Période</label>
-          <select id="fPeriod">
-            <option value="month">Mois sélectionné</option>
-            <option value="30d">30 derniers jours</option>
-            <option value="90d">90 derniers jours</option>
-            <option value="year">Cette année</option>
-            <option value="all">Tout</option>
-          </select></div>
-        <div><label for="fType">Type</label>
-          <select id="fType">
-            <option value="all">Tout</option>
-            <option value="expense">Dépenses</option>
-            <option value="saving">Économies</option>
-          </select></div>
-      </div>
-      <label for="fText">Recherche</label>
-      <input type="search" id="fText" placeholder="Note ou catégorie">
-      <details class="more">
-        <summary>Plus de filtres</summary>
-        <div class="two">
-          <div><label for="fCat">Catégorie</label><select id="fCat"></select></div>
-          <div><label for="fMin">Montant minimum (G)</label><input type="number" id="fMin" inputmode="numeric" min="0" placeholder="0"></div>
+    <div class="card">
+      <input type="search" id="fText" placeholder="Rechercher (note, catégorie…)" aria-label="Rechercher">
+      <details class="how" id="fDet">
+        <summary>Filtres <span id="fCount"></span></summary>
+        <div class="filters">
+          <div>
+            <label>Période</label>
+            <select id="fPeriod">
+              <option value="month">Mois sélectionné</option>
+              <option value="30d">30 derniers jours</option>
+              <option value="90d">90 derniers jours</option>
+              <option value="year">Cette année</option>
+              <option value="all">Tout</option>
+            </select>
+          </div>
+          <div>
+            <label>Type</label>
+            <select id="fType">
+              <option value="all">Tout</option>
+              <option value="expense">Dépenses</option>
+              <option value="saving">Économies</option>
+            </select>
+          </div>
+          <div><label>Catégorie</label><select id="fCat"></select></div>
+          <div><label>Montant minimum (G)</label><input type="number" id="fMin" inputmode="numeric" min="0" placeholder="0"></div>
         </div>
       </details>
-      <div class="row acts">
-        <button class="link" id="fReset" type="button">Réinitialiser</button>
-        <button class="link" id="fCsv" type="button">Exporter en CSV</button>
+      <div class="row" style="margin-top:10px">
+        <button class="link" id="fReset">Réinitialiser</button>
+        <button class="link" id="fCsv">Exporter en CSV</button>
       </div>
     </div>
-    <div class="sec">
-      <div class="head"><h2>Opérations</h2><span id="histCount" class="muted"></span></div>
-      <div class="grid">
-        <div class="stat"><small>Économies</small><b id="hSav">0 G</b></div>
-        <div class="stat"><small>Dépenses</small><b id="hExp">0 G</b></div>
+    <div class="card">
+      <h2>Sélection <span id="histCount" class="muted"></span></h2>
+      <div class="grid" style="margin-bottom:6px">
+        <div class="stat sav"><small>Économies</small><b id="hSav">0 G</b></div>
+        <div class="stat exp"><small>Dépenses</small><b id="hExp">0 G</b></div>
       </div>
       <div id="list"></div>
+      <div class="hint">Touchez une ligne pour la modifier ou la supprimer.</div>
     </div>
   </section>
 
+  <!-- ══════════ ANALYSE ══════════ -->
   <section id="tab-ana">
-    <div class="seg four" id="anaNav" role="tablist" aria-label="Périodes d'analyse">
-      <button class="on" data-ana="month" type="button" role="tab" aria-selected="true">Mois</button>
-      <button data-ana="quarter" type="button" role="tab" aria-selected="false">Trimestre</button>
-      <button data-ana="year" type="button" role="tab" aria-selected="false">Année</button>
-      <button data-ana="proj" type="button" role="tab" aria-selected="false">Projection</button>
+    <div class="card">
+      <h2>Chiffres clés du mois <span class="muted" id="anaMonth"></span></h2>
+      <div class="grid" id="anaStats"></div>
     </div>
-
-    <div class="pane active" id="ana-month" role="tabpanel">
-      <div class="sec">
-        <div class="head"><h2>Évolution sur 6 mois</h2><span class="muted" id="anaMonth"></span></div>
-        <div id="trend"></div>
-        <div class="legend"><span><i style="background:var(--c-sav)"></i>Économies</span><span><i style="background:var(--c-exp)"></i>Dépenses</span></div>
-      </div>
-      <div class="sec">
-        <h2>Chiffres clés</h2>
-        <div class="grid" id="anaStats"></div>
-      </div>
-      <div class="sec">
-        <h2>Catégories, comparées au mois précédent</h2>
-        <div id="anaCats"></div>
-      </div>
-      <div class="sec">
-        <h2>Cinq plus grosses dépenses</h2>
-        <div id="anaTop"></div>
+    <div class="card">
+      <h2>Évolution sur 6 mois</h2>
+      <div id="trend"></div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Économies</span>
+        <span><i style="background:var(--danger)"></i>Dépenses</span>
       </div>
     </div>
-
-    <div class="pane" id="ana-quarter" role="tabpanel">
-      <div class="sec" id="bilanCard">
-        <h2>Bilan trimestriel</h2>
-        <select id="bilanQ" aria-label="Choisir le trimestre"></select>
-        <div id="bilanBody"></div>
-        <button class="btn" id="bilanAi" type="button">Demander une analyse à l'assistant</button>
-      </div>
+    <div class="card">
+      <h2>Catégories (vs mois précédent)</h2>
+      <div id="anaCats"></div>
     </div>
-
-    <div class="pane" id="ana-year" role="tabpanel">
-      <div class="sec" id="bilanAnCard">
-        <h2>Bilan annuel</h2>
-        <select id="bilanAnY" aria-label="Choisir l'année"></select>
-        <div id="bilanAnBody"></div>
-        <button class="btn" id="bilanAnAi" type="button">Demander une analyse à l'assistant</button>
-      </div>
+    <div class="card">
+      <h2>Sous-catégories les plus coûteuses</h2>
+      <div id="anaSubs"></div>
     </div>
-
-    <div class="pane" id="ana-proj" role="tabpanel">
-      <div class="sec">
-        <h2>Effet cumulé</h2>
-        <p class="hint">Ce que devient votre épargne si vous gardez le même rythme, avec ou sans intérêt.</p>
-        <label for="pMonthly">Montant mis de côté par mois (G)</label>
-        <input type="number" id="pMonthly" inputmode="numeric" min="0" placeholder="Votre moyenne récente">
-        <p class="hint" id="pMonthlyHint"></p>
-        <div class="two">
-          <div><label for="pRate">Taux annuel (%)</label><input type="number" id="pRate" inputmode="decimal" min="0" max="50" step="0.5" placeholder="0"></div>
-          <div><label for="pStart">Capital de départ (G)</label><input type="number" id="pStart" inputmode="numeric" min="0" placeholder="Votre solde"></div>
-        </div>
+    <div class="card">
+      <h2>5 plus grosses dépenses</h2>
+      <div id="anaTop"></div>
+    </div>
+    <div class="card">
+      <h2>Projection — effet cumulé</h2>
+      <p class="hint" style="margin-top:0">Ce que devient votre épargne si vous gardez le même rythme.</p>
+      <label>Montant mis de côté par mois (G)</label>
+      <input type="number" id="pMonthly" inputmode="numeric" min="0" placeholder="Votre moyenne récente">
+      <p class="hint" id="pMonthlyHint"></p>
+      <div class="two">
+        <div><label>Taux annuel (%)</label><input type="number" id="pRate" inputmode="decimal" min="0" max="50" step="0.5" placeholder="0"></div>
+        <div><label>Capital de départ (G)</label><input type="number" id="pStart" inputmode="numeric" min="0" placeholder="Votre solde"></div>
       </div>
-      <div class="sec">
-        <div id="projOut"></div>
-        <div id="projChart"></div>
-        <p class="hint">Projection indicative en gourdes courantes. L'inflation et les variations de change ne sont pas prises en compte, et un taux d'intérêt n'est jamais garanti.</p>
-      </div>
+      <div id="projOut" style="margin-top:12px"></div>
+      <div id="projChart"></div>
+      <p class="hint">Projection indicative : inflation et variations de change non prises en compte. Un taux d'intérêt n'est jamais garanti.</p>
+    </div>
+    <div class="card" id="bilanCard">
+      <h2>Bilan trimestriel</h2>
+      <select id="bilanQ" aria-label="Choisir le trimestre"></select>
+      <div id="bilanBody"></div>
+      <button class="btn primary" id="bilanAi">Analyse détaillée par l'IA</button>
+    </div>
+    <div class="card" id="bilanAnCard">
+      <h2>Bilan annuel</h2>
+      <select id="bilanAnY" aria-label="Choisir l'année"></select>
+      <div id="bilanAnBody"></div>
+      <button class="btn primary" id="bilanAnAi">Analyse annuelle par l'IA</button>
     </div>
   </section>
 
+  <!-- ══════════ IA ══════════ -->
   <section id="tab-ai">
-    <div class="sec" id="aiNoKey" hidden>
+    <div class="card" id="aiNoKey" hidden>
       <h2>Clé API requise</h2>
-      <p class="hint">Ajoutez votre clé API Google Gemini dans Réglages pour activer l'assistant.</p>
-      <button class="btn" data-go="more" type="button">Ouvrir les réglages</button>
+      <p class="hint" style="margin-top:0">Ajoutez votre clé API Google Gemini dans l'onglet <b>Réglages</b> pour activer l'assistant.</p>
+      <button class="btn primary" data-go="more">Aller dans Réglages</button>
     </div>
 
-    <div class="sec" id="aiAddCard">
-      <h2>Saisie par phrase</h2>
-      <p class="hint">Écrivez normalement, l'assistant remplit les champs. Exemple : « 250 au marché hier, 100 transport, 500 mis de côté ».</p>
-      <textarea id="aiAddText" rows="2" placeholder="Décrivez vos dépenses ou économies"></textarea>
-      <button class="btn" id="aiAddBtn" type="button">Analyser la phrase</button>
+    <div class="card" id="aiAddCard">
+      <h2>Ajout par phrase</h2>
+      <p class="hint" style="margin-top:0">Décrivez vos dépenses normalement. Ex : « 250 au marché hier, 100 transport, mis 500 de côté ».</p>
+      <textarea id="aiAddText" rows="2" placeholder="Décrivez vos opérations…"></textarea>
+      <button class="btn primary" id="aiAddBtn">Analyser</button>
       <div id="aiAddPreview"></div>
     </div>
 
-    <div class="sec">
-      <h2>Conseiller</h2>
-      <div class="chips" id="aiQuick"></div>
+    <div class="card">
+      <h2>Assistant financier</h2>
+      <div class="chips" id="aiQuick" style="margin-top:0"></div>
       <div id="chat"></div>
       <div class="askrow">
-        <textarea id="aiQ" rows="1" placeholder="Posez une question sur vos finances"></textarea>
-        <button class="send" id="aiSend" type="button">Envoyer</button>
+        <textarea id="aiQ" rows="1" placeholder="Posez une question sur vos finances…"></textarea>
+        <button class="send" id="aiSend">Envoyer</button>
       </div>
-      <button class="link" id="aiClear" type="button">Effacer la conversation</button>
-      <p class="hint">Vos montants, catégories et notes récentes sont envoyés à l'API pour répondre. Les conseils sont indicatifs.</p>
+      <button class="link" id="aiClear" style="margin-top:8px">Effacer la conversation</button>
+      <p class="hint">Vos données récentes sont transmises à l'API pour répondre. Les conseils sont indicatifs.</p>
     </div>
   </section>
 
+  <!-- ══════════ RÉGLAGES ══════════ -->
   <section id="tab-more">
-    <div class="sec">
+
+    <div class="card">
       <h2>Objectif et budgets</h2>
-      <label for="goal">Objectif d'économie total (G)</label>
+      <label style="margin-top:0">Objectif d'épargne total (G)</label>
       <input type="number" id="goal" inputmode="numeric" min="0" placeholder="Ex : 50000">
-      <label for="goalDate">Date visée pour l'objectif (facultatif)</label>
+      <label>Date visée pour l'objectif (facultatif)</label>
       <input type="date" id="goalDate">
-      <label for="cap">Plafond de dépenses par mois (G)</label>
+      <label>Plafond de dépenses par mois (G)</label>
       <input type="number" id="cap" inputmode="numeric" min="0" placeholder="Ex : 20000">
-      <label>Budget mensuel par catégorie (G), vide si aucun</label>
+      <label>Budget mensuel par catégorie (G) — laisser vide si aucun</label>
       <div id="budgets"></div>
-      <button class="btn" id="budgetSave" type="button">Enregistrer</button>
+      <button class="btn primary" id="budgetSave">Enregistrer</button>
     </div>
 
-    <div class="sec">
+    <div class="card">
       <h2>Compter mon argent</h2>
-      <p class="hint">Indiquez le nombre de pièces et de billets, puis ajoutez le total à vos économies.</p>
+      <p class="hint" style="margin-top:0">Indiquez le nombre de billets et pièces, puis ajoutez le total à vos économies.</p>
       <div id="denoms"></div>
-      <div class="row total-row"><span>Total</span><b class="total" id="cashTotal">0 G</b></div>
-      <button class="btn" id="cashAdd" type="button">Ajouter aux économies</button>
-      <button class="btn ghost" id="cashReset" type="button">Remettre à zéro</button>
+      <div class="total" id="cashTotal">0 G</div>
+      <button class="btn primary" id="cashAdd">Ajouter aux économies</button>
+      <button class="btn ghost" id="cashReset">Remettre à zéro</button>
     </div>
 
-    <div class="sec">
-      <h2>Assistant</h2>
-      <label for="aiKey">Clé API Google Gemini</label>
+    <div class="card">
+      <h2>Assistant IA</h2>
+      <label style="margin-top:0">Clé API Google Gemini</label>
       <input type="password" id="aiKey" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <label for="aiModel">Modèle</label>
+      <label>Modèle</label>
       <input type="text" id="aiModel" list="models" autocomplete="off" autocapitalize="off" spellcheck="false">
       <datalist id="models">
         <option value="gemini-3.8-flash">
-        <option value="gemini-3.6-flash">
         <option value="gemini-2.5-flash">
+        <option value="gemini-2.0-flash">
       </datalist>
-      <button class="btn" id="aiSave" type="button">Enregistrer et tester</button>
-      <button class="btn ghost" id="aiForget" type="button">Retirer la clé</button>
+      <button class="btn primary" id="aiSave">Enregistrer et tester</button>
+      <button class="btn ghost" id="aiForget">Retirer la clé</button>
       <label class="check"><input type="checkbox" id="aiMinimal"> Limiter les données envoyées à l'assistant</label>
-      <p class="hint">Activé : seules les 10 dernières opérations sont envoyées, sans les notes. La clé reste dans ce navigateur, sur cet appareil. Créez-la gratuitement sur aistudio.google.com. Ne la placez jamais dans le code ni sur GitHub.</p>
+      <p class="hint">Activé : 10 opérations maximum sont envoyées, sans les notes. La clé reste uniquement dans ce navigateur. Créez-la gratuitement sur aistudio.google.com. Ne la mettez jamais dans le code ni sur GitHub.</p>
     </div>
 
-    <div class="sec">
+    <div class="card">
       <h2>Notifications</h2>
-      <p class="hint">Les alertes s'affichent toujours dans l'application. Vous pouvez aussi les recevoir comme notifications à l'ouverture.</p>
-      <button class="btn ghost" id="notifBtn" type="button">Activer les notifications</button>
+      <p class="hint" style="margin-top:0">Les alertes s'affichent toujours dans l'app. Vous pouvez aussi les recevoir en notification système à l'ouverture.</p>
+      <button class="btn ghost" id="notifBtn">Activer les notifications</button>
       <div class="hint" id="notifState"></div>
     </div>
 
-    <div class="sec" id="installCard">
-      <h2>Installation</h2>
-      <div id="installDone" class="hint" hidden>L'application est installée.</div>
-      <button class="btn" id="installBtn" type="button" hidden>Installer l'application</button>
+    <div class="card" id="installCard">
+      <h2>Installer sur l'écran d'accueil</h2>
+      <div id="installDone" hidden class="hint" style="margin-top:0">Application installée.</div>
+      <button class="btn primary" id="installBtn" hidden>Installer l'application</button>
       <div class="hint" id="installHelp"></div>
     </div>
 
-    <div class="sec">
+    <div class="card">
       <h2>Synchronisation entre appareils</h2>
       <div id="syncOffBox">
-        <p class="hint">Retrouvez les mêmes données sur votre téléphone et votre ordinateur. Elles sont chiffrées puis enregistrées dans un gist de votre compte GitHub.</p>
-        <label for="syncToken">Jeton GitHub (droit « gist »)</label>
+        <p class="hint" style="margin-top:0">Synchronisez vos données entre téléphone et ordinateur via un fichier privé sur votre compte GitHub (gratuit).</p>
+        <label>Jeton GitHub (droit « gist »)</label>
         <input type="password" id="syncToken" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <p class="hint" id="syncMigrate" hidden>La synchronisation est désormais chiffrée. Choisissez une phrase secrète pour la réactiver.</p>
-        <label for="syncPass">Phrase secrète de chiffrement (8 caractères minimum)</label>
+        <p class="hint" id="syncMigrate" hidden>Votre ancien gist n'était pas chiffré : choisissez une phrase secrète pour le migrer.</p>
+        <label>Phrase secrète de chiffrement (8 caractères minimum)</label>
         <input type="password" id="syncPass" placeholder="Phrase secrète" autocomplete="new-password" autocapitalize="off" spellcheck="false">
-        <p class="hint">Vos données sont chiffrées avant l'envoi : sans cette phrase, personne ne peut les lire, pas même GitHub. Elle ne peut pas être récupérée si vous l'oubliez. Utilisez la même sur chaque appareil.</p>
-        <button class="btn" id="syncEnable" type="button">Activer la synchronisation</button>
-        <details class="more">
-          <summary>Comment obtenir le jeton</summary>
+        <p class="hint">Vos données sont chiffrées avant envoi (AES-256-GCM). Sans cette phrase, personne ne peut les lire. Utilisez la même sur chaque appareil : elle ne peut pas être récupérée si vous l'oubliez.</p>
+        <button class="btn primary" id="syncEnable">Activer la synchronisation</button>
+        <details class="how">
+          <summary>Comment obtenir le jeton ?</summary>
           <ol>
-            <li>Ouvrez <a href="https://github.com/settings/tokens/new?scopes=gist&description=Mes+Gourdes" target="_blank" rel="noopener">cette page GitHub</a> et connectez-vous si besoin.</li>
-            <li>Laissez uniquement la case « gist » cochée, choisissez une expiration, puis générez le jeton.</li>
-            <li>Collez-le ici. Sur l'autre appareil, collez le même jeton.</li>
+            <li>Ouvrez <a href="https://github.com/settings/tokens/new?scopes=gist&description=Gourdes2" target="_blank" rel="noopener">cette page GitHub</a> (connectez-vous si besoin).</li>
+            <li>Laissez uniquement la case <b>gist</b> cochée, choisissez une expiration, puis « Generate token ».</li>
+            <li>Copiez le jeton et collez-le ici. Sur l'autre appareil, collez <b>le même jeton</b>.</li>
           </ol>
-          <p class="hint">Le jeton ne donne accès qu'à vos gists, pas à vos dépôts. Le contenu du gist est chiffré (AES-256) : sans votre phrase secrète, il est illisible.</p>
+          <p>Le jeton ne donne accès qu'à vos gists. Il reste uniquement sur cet appareil. Le contenu du gist est chiffré : sans votre phrase secrète, il est illisible, même avec l'adresse du gist.</p>
         </details>
       </div>
       <div id="syncOnBox" hidden>
-        <div class="hint" id="syncState"></div>
-        <button class="btn ghost" id="syncNow" type="button">Synchroniser maintenant</button>
-        <button class="btn ghost" id="syncDisable" type="button">Désactiver sur cet appareil</button>
-        <p class="hint">La synchronisation se fait à chaque changement et à l'ouverture de l'application.</p>
+        <div class="hint" id="syncState" style="margin-top:0"></div>
+        <button class="btn ghost" id="syncNow">Synchroniser maintenant</button>
+        <button class="btn ghost" id="syncDisable">Désactiver sur cet appareil</button>
+        <p class="hint">La synchronisation se fait automatiquement à chaque changement et à l'ouverture de l'app.</p>
       </div>
     </div>
 
-    <div class="sec">
+    <div class="card">
       <h2>Confidentialité</h2>
       <div id="pinOff">
-        <label for="pinNew">Nouveau code PIN (4 à 8 chiffres)</label>
+        <label>Nouveau code PIN (4 à 8 chiffres)</label>
         <input type="password" id="pinNew" inputmode="numeric" maxlength="8" autocomplete="off">
-        <label for="pinNew2">Confirmer le code</label>
+        <label>Confirmer le code</label>
         <input type="password" id="pinNew2" inputmode="numeric" maxlength="8" autocomplete="off">
-        <button class="btn" id="pinEnable" type="button">Activer le code PIN</button>
+        <button class="btn primary" id="pinEnable">Activer le code PIN</button>
       </div>
       <div id="pinOn" hidden>
-        <p class="hint">Le code PIN est actif. L'application se verrouille après une minute passée en arrière-plan.</p>
-        <button class="btn ghost" id="lockNow" type="button">Verrouiller maintenant</button>
-        <label for="pinCur">Code actuel (pour le retirer)</label>
+        <p class="hint" style="margin-top:0">Le code PIN est actif : l'application se verrouille après une minute en arrière-plan.</p>
+        <button class="btn ghost" id="lockNow">Verrouiller maintenant</button>
+        <label>Code actuel (pour le retirer)</label>
         <input type="password" id="pinCur" inputmode="numeric" maxlength="8" autocomplete="off">
-        <button class="btn danger" id="pinRemove" type="button">Retirer le code PIN</button>
+        <button class="btn danger" id="pinRemove">Retirer le code PIN</button>
       </div>
-      <button class="btn ghost" id="hideSet" type="button">Masquer les montants</button>
-      <p class="hint">Le code PIN verrouille l'écran de l'application. Les données restent enregistrées sur l'appareil : il ne remplace pas le verrouillage de votre téléphone.</p>
+      <button class="btn ghost" id="hideSet" style="margin-top:10px">Masquer les montants</button>
+      <p class="hint">Le PIN verrouille l'écran mais ne chiffre pas les données locales : il ne remplace pas le verrouillage de votre téléphone.</p>
     </div>
 
-    <div class="sec">
+    <div class="card">
       <h2>Mes données</h2>
-      <p class="hint">Vos données sont enregistrées sur cet appareil. Faites une sauvegarde de temps en temps (la clé API n'y est pas incluse).</p>
-      <button class="btn ghost" id="exportBtn" type="button">Exporter une sauvegarde</button>
-      <button class="btn ghost" id="importBtn" type="button">Importer une sauvegarde</button>
+      <p class="hint" style="margin-top:0">Vos données sont enregistrées sur cet appareil. Faites une sauvegarde régulièrement.</p>
+      <button class="btn ghost" id="exportBtn">Exporter une sauvegarde</button>
+      <button class="btn ghost" id="importBtn">Importer une sauvegarde</button>
       <input type="file" id="importFile" accept="application/json" hidden>
-      <button class="btn danger" id="resetAll" type="button">Tout effacer</button>
+      <button class="btn danger" id="resetAll">Tout effacer</button>
     </div>
+
   </section>
 </main>
 
-<nav>
-  <p class="brand">Gourdes²</p>
-  <div class="tabs">
-    <button class="on" data-tab="home" type="button">Accueil</button>
-    <button data-tab="hist" type="button">Historique</button>
-    <button data-tab="ana" type="button">Analyse</button>
-    <button data-tab="ai" type="button">Assistant</button>
-    <button data-tab="more" type="button">Réglages</button>
+<nav><div>
+  <button class="on"  data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Accueil</button>
+  <button data-tab="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Historique</button>
+  <button data-tab="ana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-7M12 20V5M17 20v-10"/></svg>Analyse</button>
+  <button data-tab="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>IA</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Réglages</button>
+</div></nav>
+
+
+<dialog id="editDlg">
+  <div class="dlg">
+    <h2 id="eTitle">Modifier</h2>
+    <label>Montant (G)</label>
+    <input type="number" id="eAmount" inputmode="numeric" min="1" step="1">
+    <label>Catégorie</label>
+    <select id="eCat"></select>
+    <div id="eSubWrap"><label>Sous-catégorie</label><select id="eSub"></select></div>
+    <label>Date</label>
+    <input type="date" id="eDate">
+    <label>Note</label>
+    <input type="text" id="eNote" maxlength="80">
+    <button class="btn primary" id="eSave">Enregistrer</button>
+    <div class="two">
+      <button class="btn ghost" id="eCancel">Annuler</button>
+      <button class="btn danger" id="eDel">Supprimer</button>
+    </div>
   </div>
-</nav>
+</dialog>
+
 <div id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wTitle">
   <div class="lock-box">
     <p class="muted" id="wStep"></p>
@@ -363,8 +382,8 @@
     <label for="wInput" id="wLabel"></label>
     <input type="number" id="wInput" inputmode="numeric" min="0" placeholder="0">
     <div id="wDateBox" hidden><label for="wDate">Date visée (facultatif)</label><input type="date" id="wDate"></div>
-    <button class="btn" id="wNext" type="button">Continuer</button>
-    <button class="link block" id="wSkip" type="button">Passer cette question</button>
+    <button class="btn primary" id="wNext">Continuer</button>
+    <button class="link block" id="wSkip">Passer cette question</button>
   </div>
 </div>
 <div id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
@@ -373,11 +392,12 @@
     <label for="lockPin">Code PIN</label>
     <input type="password" id="lockPin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Code PIN">
     <p class="hint" id="lockMsg" role="alert"></p>
-    <button class="btn" id="lockBtn" type="button">Déverrouiller</button>
+    <button class="btn primary" id="lockBtn">Déverrouiller</button>
   </div>
 </div>
-<div class="toast" id="toast" role="status"></div>
 
+<div class="toast" id="toast" role="status"></div>
+<script src="core.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
