@@ -49,4 +49,4 @@ Après modification des fichiers statiques, incrémentez `CACHE` dans `sw.js` (a
 
 ## Licence
 
-MIT — voir [LICENSE](LICENSE).
+PolyForm Noncommercial 1.0.0 — utilisation **non commerciale** uniquement. Voir [LICENSE](LICENSE).
